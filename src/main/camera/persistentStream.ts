@@ -163,8 +163,10 @@ export function startMjpegStream(
   const SOI = Buffer.from([0xff, 0xd8])
   const EOI = Buffer.from([0xff, 0xd9])
 
+  // Sin `-q:v`, ffmpeg comprime a un bitrate por defecto muy bajo y la imagen sale
+  // con cuadros y manchas. Escala 2–31: menor es mejor.
   return spawnManaged(
-    ['-rtsp_transport', 'tcp', '-i', url, '-r', String(fps), '-f', 'mjpeg', 'pipe:1'],
+    ['-rtsp_transport', 'tcp', '-i', url, '-r', String(fps), '-q:v', '3', '-f', 'mjpeg', 'pipe:1'],
     (chunk) => {
       buffer = Buffer.concat([buffer, chunk])
       for (;;) {
